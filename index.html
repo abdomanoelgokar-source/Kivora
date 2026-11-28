@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kivora OS | نظام إدارة المطاعم والكافيهات متعدد الفروع</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">K</div>
+      <span>Kivora</span>
+      <span class="tag">Enterprise POS</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">الرئيسية</a>
+      <a href="menu.html" class="nav-link">المنيو وحجز الطاولات</a>
+      <a href="kitchen.html" class="nav-link">شاشة المطبخ (KDS)</a>
+      <a href="admin.html" class="nav-link">لوحة الإدارة</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="card" style="padding: 2.5rem 2rem; margin-bottom: 2rem; background: linear-gradient(180deg, #131316 0%, #0a0a0c 100%);">
+      <div style="max-width: 760px;">
+        <span class="badge badge-ready" style="margin-bottom: 1rem;">● النظام متصل ويعمل لحظياً across 3 فروع</span>
+        <h1 style="font-size: 2.1rem; font-weight: 800; line-height: 1.3; margin-bottom: 1rem;">
+          البنية التحتية المتكاملة لإدارة سلاسل المطاعم والكافيهات
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 1.02rem; margin-bottom: 1.75rem;">
+          منصة تشغيل شاملة تربط تجربة طلب العميل وحجز الطاولات مباشرة بشاشة تحضير المطبخ (KDS) ولوحة تحكم الإدارة والتقارير المالية عبر جميع الفروع في نفس اللحظة.
+        </p>
+        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+          <a href="menu.html" class="btn btn-primary">تجربة واجهة العميل والطلب</a>
+          <a href="kitchen.html" class="btn btn-secondary">فتح شاشة المطبخ الحية</a>
+          <a href="admin.html" class="btn btn-secondary">دخول لوحة الإدارة</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live System Metrics -->
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">مؤشرات التشغيل اللحظية</h2>
+        <p class="section-subtitle">بيانات حية محدثة تلقائياً من قاعدة بيانات النظام</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="resetSystemDemo()">إعادة ضبط البيانات التجريبية</button>
+    </div>
+
+    <section class="grid-4" style="margin-bottom: 2.5rem;">
+      <div class="card">
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">الفروع النشطة</span>
+        <h3 id="stat-branches" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.3rem;">0</h3>
+        <span style="color: var(--accent-primary); font-size: 0.8rem;">جميع الفروع متصلة</span>
+      </div>
+      <div class="card">
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">الطلبات النشطة الآن</span>
+        <h3 id="stat-orders" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.3rem;">0</h3>
+        <span style="color: #60a5fa; font-size: 0.8rem;">مربوطة بشاشة المطبخ</span>
+      </div>
+      <div class="card">
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">حجوزات الطاولات اليوم</span>
+        <h3 id="stat-bookings" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.3rem;">0</h3>
+        <span style="color: var(--text-secondary); font-size: 0.8rem;">تأكيد فوري بدون تضارب</span>
+      </div>
+      <div class="card">
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">إجمالي مبيعات الجلسة</span>
+        <h3 id="stat-revenue" style="font-size: 1.8rem; font-weight: 800; margin-top: 0.3rem;">0 ج.م</h3>
+        <span style="color: var(--accent-primary); font-size: 0.8rem;">تحديث تلقائي</span>
+      </div>
+    </section>
+
+    <!-- System Modules Architecture -->
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">وحدات النظام المستقلة (System Modules)</h2>
+        <p class="section-subtitle">اختر الواجهة التي تريد اختبارها؛ أي إجراء يتم في واجهة ينعكس فوراً في باقي الصفحات</p>
+      </div>
+    </div>
+
+    <section class="grid-3" style="margin-bottom: 2.5rem;">
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem;">
+        <div>
+          <span class="badge badge-new" style="margin-bottom: 0.8rem;">01 • Client Interface</span>
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">المنيو الرقمي وحجز الطاولات</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            تصفح قائمة الطعام حسب التصنيف، إضافة الأصناف للسلة، تحديد رقم الطاولة والفرع، وإرسال الطلب مباشرة للمطبخ أو حجز طاولة مسبقاً.
+          </p>
+        </div>
+        <a href="menu.html" class="btn btn-secondary" style="width: 100%;">فتح صفحة المنيو والحجز ←</a>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem;">
+        <div>
+          <span class="badge badge-prep" style="margin-bottom: 0.8rem;">02 • Kitchen Display (KDS)</span>
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">شاشة تحضير المطبخ اللحظية</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            شاشة مخصصة لطاقم المطبخ تستقبل طلبات الفروع فوراً وتتيح تغيير حالة الطلب من (جديد) إلى (قيد التحضير) ثم (جاهز للتسليم).
+          </p>
+        </div>
+        <a href="kitchen.html" class="btn btn-secondary" style="width: 100%;">فتح شاشة المطبخ ←</a>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem;">
+        <div>
+          <span class="badge badge-ready" style="margin-bottom: 0.8rem;">03 • Admin Control</span>
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">لوحة تحكم الإدارة والعمليات</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            تحكم كامل في إضافة وحذف أصناف المنيو، مراجعة سجل الطلبات والحجوزات، ومراقبة أداء الفروع والإيرادات.
+          </p>
+        </div>
+        <a href="admin.html" class="btn btn-secondary" style="width: 100%;">فتح لوحة الإدارة ←</a>
+      </div>
+    </section>
+
+    <!-- Active Branches List -->
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">الفروع المتصلة بالشبكة</h2>
+      </div>
+    </div>
+    <section id="branches-grid" class="grid-3"></section>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    function renderHome() {
+      const branches = KivoraDB.getBranches();
+      const orders = KivoraDB.getOrders();
+      const bookings = KivoraDB.getBookings();
+
+      document.getElementById('stat-branches').textContent = branches.length;
+      document.getElementById('stat-orders').textContent = orders.length;
+      document.getElementById('stat-bookings').textContent = bookings.length;
+
+      const totalRev = orders.reduce((sum, o) => sum + o.total, 0);
+      document.getElementById('stat-revenue').textContent = totalRev.toLocaleString() + ' ج.م';
+
+      const grid = document.getElementById('branches-grid');
+      grid.innerHTML = branches.map(b => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <span style="font-size:0.8rem; color:var(--text-muted);">${b.id}</span>
+            <span class="badge badge-ready">${b.status}</span>
+          </div>
+          <h3 style="font-size:1.05rem; margin-bottom:0.4rem;">${b.name}</h3>
+          <p style="color:var(--text-secondary); font-size:0.88rem;">السعة التشغيلية: ${b.tables} طاولة نشطة</p>
+        </div>
+      `).join('');
+    }
+
+    function resetSystemDemo() {
+      KivoraDB.resetDemo();
+      renderHome();
+      showToast('تمت إعادة ضبط بيانات النظام للحالة الافتراضية');
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
