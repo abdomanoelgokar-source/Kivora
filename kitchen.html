@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kivora OS | شاشة تحضير المطبخ (KDS)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">K</div>
+      <span>Kivora</span>
+      <span class="tag">Kitchen Display</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">الرئيسية</a>
+      <a href="menu.html" class="nav-link">المنيو وحجز الطاولات</a>
+      <a href="kitchen.html" class="nav-link active">شاشة المطبخ (KDS)</a>
+      <a href="admin.html" class="nav-link">لوحة الإدارة</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">شاشة تحضير المطبخ (KDS)</h1>
+        <p class="section-subtitle">متابعة الطلبات الواردة وتحديث حالة التحضير خطوة بخطوة</p>
+      </div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+        <select id="branch-filter" style="width:auto; min-width:200px;" onchange="renderKitchen()">
+          <option value="ALL">كل الفروع</option>
+        </select>
+        <select id="status-filter" style="width:auto; min-width:160px;" onchange="renderKitchen()">
+          <option value="ALL">كل الحالات</option>
+          <option value="new">جديد</option>
+          <option value="preparing">قيد التحضير</option>
+          <option value="ready">جاهز للتسليم</option>
+        </select>
+      </div>
+    </div>
+
+    <section id="kitchen-grid" class="grid-3"></section>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    function initBranchFilter() {
+      const branches = KivoraDB.getBranches();
+      const select = document.getElementById('branch-filter');
+      branches.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.name;
+        opt.textContent = b.name;
+        select.appendChild(opt);
+      });
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'new') return `<span class="badge badge-new">● طلب جديد</span>`;
+      if (status === 'preparing') return `<span class="badge badge-prep">◐ قيد التحضير</span>`;
+      return `<span class="badge badge-ready">✓ جاهز للتسليم</span>`;
+    }
+
+    function updateOrderStatus(orderId, nextStatus) {
+      const orders = KivoraDB.getOrders();
+      const updated = orders.map(o => o.id === orderId ? { ...o, status: nextStatus } : o);
+      KivoraDB.saveOrders(updated);
+      renderKitchen();
+      showToast(`تم تحديث حالة الطلب ${orderId}`);
+    }
+
+    function completeOrder(orderId) {
+      const orders = KivoraDB.getOrders().filter(o => o.id !== orderId);
+      KivoraDB.saveOrders(orders);
+      renderKitchen();
+      showToast(`تم تسليم الطلب ${orderId} وإغلاقه من شاشة المطبخ`);
+    }
+
+    function renderKitchen() {
+      const branchVal = document.getElementById('branch-filter').value;
+      const statusVal = document.getElementById('status-filter').value;
+      let orders = KivoraDB.getOrders();
+
+      if (branchVal !== 'ALL') orders = orders.filter(o => o.branch === branchVal);
+      if (statusVal !== 'ALL') orders = orders.filter(o => o.status === statusVal);
+
+      const grid = document.getElementById('kitchen-grid');
+      if (orders.length === 0) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column: 1 / -1; text-align:center; padding: 2.5rem;">
+            <p style="color:var(--text-secondary);">لا توجد طلبات مطابقة للفلتر الحالي في المطبخ.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = orders.map(o => `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+              <strong style="font-size:1rem;">#${o.id}</strong>
+              ${getStatusBadge(o.status)}
+            </div>
+            <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.85rem;">
+              <div>${o.branch}</div>
+              <div>${o.table} • العميل: ${o.customer} • ${o.createdAt}</div>
+            </div>
+
+            <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:0.75rem;">
+              ${o.items.map(i => `
+                <div style="display:flex; justify-content:space-between; padding:0.25rem 0; font-size:0.88rem;">
+                  <span>${i.name}</span>
+                  <strong>× ${i.qty}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; padding-top:0.5rem;">
+            ${o.status === 'new' ? `
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="updateOrderStatus('${o.id}', 'preparing')">بدء التحضير</button>
+            ` : ''}
+            ${o.status === 'preparing' ? `
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="updateOrderStatus('${o.id}', 'ready')">جاهز للتسليم</button>
+            ` : ''}
+            ${o.status === 'ready' ? `
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="completeOrder('${o.id}')">تم التسليم للعميل</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    initBranchFilter();
+    renderKitchen();
+  </script>
+</body>
+</html>
