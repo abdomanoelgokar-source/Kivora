@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kivora OS | المنيو وحجز الطاولات</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .menu-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .filter-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--accent-primary);
+    }
+    .cart-panel {
+      position: sticky;
+      top: 84px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 0.5rem;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .menu-layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">K</div>
+      <span>Kivora</span>
+      <span class="tag">Client & Booking</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">الرئيسية</a>
+      <a href="menu.html" class="nav-link active">المنيو وحجز الطاولات</a>
+      <a href="kitchen.html" class="nav-link">شاشة المطبخ (KDS)</a>
+      <a href="admin.html" class="nav-link">لوحة الإدارة</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">المنيو التفاعلي والطلبات المباشرة</h1>
+        <p class="section-subtitle">أضف الأصناف إلى السلة وأرسل الطلب مباشرة إلى شاشة تحضير المطبخ</p>
+      </div>
+    </div>
+
+    <div class="menu-layout">
+      <!-- Left: Menu Items -->
+      <div>
+        <div class="filter-bar" id="category-filters">
+          <button class="filter-btn active" onclick="filterMenu('الكل', this)">الكل</button>
+          <button class="filter-btn" onclick="filterMenu('وجبات رئيسية', this)">وجبات رئيسية</button>
+          <button class="filter-btn" onclick="filterMenu('مشروبات وقهوة', this)">مشروبات وقهوة</button>
+          <button class="filter-btn" onclick="filterMenu('حلويات', this)">حلويات</button>
+        </div>
+
+        <div id="menu-grid" class="grid-2"></div>
+      </div>
+
+      <!-- Right: Smart Order Cart -->
+      <aside class="card cart-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h2 style="font-size:1.1rem; font-weight:800;">سلة الطلب الحالي</h2>
+          <button class="btn btn-danger btn-sm" onclick="clearCart()">تفريغ</button>
+        </div>
+
+        <div id="cart-items" style="min-height: 90px; margin-bottom: 1rem;">
+          <p style="color: var(--text-muted); font-size: 0.88rem; text-align:center; padding: 1.5rem 0;">
+            السلة فارغة — اختر أصنافاً من المنيو للبدء
+          </p>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 1rem; margin-bottom: 1rem;">
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem;">
+            <span>الإجمالي المطلوب:</span>
+            <span id="cart-total" style="color: var(--accent-primary);">0 ج.م</span>
+          </div>
+        </div>
+
+        <form id="order-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div>
+            <label for="order-branch">الفرع</label>
+            <select id="order-branch" required></select>
+          </div>
+          <div class="grid-2" style="gap:0.6rem;">
+            <div>
+              <label for="order-table">رقم الطاولة</label>
+              <input type="text" id="order-table" placeholder="مثال: طاولة 07" required />
+            </div>
+            <div>
+              <label for="order-customer">اسم العميل</label>
+              <input type="text" id="order-customer" placeholder="الاسم" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.25rem;">
+            إرسال الطلب للمطبخ الآن
+          </button>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Table Reservation Section -->
+    <section class="card" style="margin-top: 3rem;">
+      <div class="section-header" style="margin-bottom: 1.2rem;">
+        <div>
+          <h2 class="section-title" style="font-size: 1.25rem;">حجز طاولة مسبق (Table Reservation)</h2>
+          <p class="section-subtitle">احجز طاولتك في أي فرع وسجل الحجز مباشرة في نظام الإدارة</p>
+        </div>
+      </div>
+
+      <form id="booking-form" class="grid-4" style="align-items: end;">
+        <div>
+          <label for="bkg-branch">الفرع</label>
+          <select id="bkg-branch" required></select>
+        </div>
+        <div>
+          <label for="bkg-name">اسم الحاجز</label>
+          <input type="text" id="bkg-name" placeholder="الاسم الكامل" required />
+        </div>
+        <div>
+          <label for="bkg-phone">رقم الهاتف</label>
+          <input type="tel" id="bkg-phone" placeholder="01xxxxxxxxx" required />
+        </div>
+        <div>
+          <label for="bkg-guests">عدد الأفراد</label>
+          <input type="number" id="bkg-guests" min="1" max="20" value="2" required />
+        </div>
+        <div>
+          <label for="bkg-date">التاريخ</label>
+          <input type="date" id="bkg-date" value="2026-11-28" required />
+        </div>
+        <div>
+          <label for="bkg-time">الوقت</label>
+          <input type="time" id="bkg-time" value="20:00" required />
+        </div>
+        <div style="grid-column: span 2;">
+          <button type="submit" class="btn btn-secondary" style="width:100%;">تأكيد حجز الطاولة</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="store.js"></script>
+  <script>
+    let activeCategory = 'الكل';
+    let cart = [];
+
+    function populateBranches() {
+      const branches = KivoraDB.getBranches();
+      const optionsHtml = branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+      document.getElementById('order-branch').innerHTML = optionsHtml;
+      document.getElementById('bkg-branch').innerHTML = optionsHtml;
+    }
+
+    function filterMenu(category, btnEl) {
+      activeCategory = category;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const menu = KivoraDB.getMenu();
+      const filtered = activeCategory === 'الكل'
+        ? menu
+        : menu.filter(item => item.category === activeCategory);
+
+      const grid = document.getElementById('menu-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card"><p style="color:var(--text-secondary);">لا توجد أصناف في هذا القسم حالياً.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <span class="badge badge-new">${item.category}</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);">⏱ ${item.prepTime}</span>
+            </div>
+            <h3 style="font-size:1.08rem; font-weight:800; margin-bottom:0.35rem;">${item.name}</h3>
+            <p style="color:var(--text-secondary); font-size:0.86rem;">${item.desc}</p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.75rem; border-top:1px solid var(--border-subtle);">
+            <span style="font-weight:800; font-size:1rem; color:var(--accent-primary);">${item.price} ج.م</span>
+            <button class="btn btn-primary btn-sm" onclick="addToCart('${item.id}')">+ إضافة للطلب</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(itemId) {
+      const menu = KivoraDB.getMenu();
+      const found = menu.find(i => i.id === itemId);
+      if (!found) return;
+
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: found.id, name: found.name, price: found.price, qty: 1 });
+      }
+      renderCart();
+      showToast(`تمت إضافة "${found.name}" إلى السلة`);
+    }
+
+    function changeQty(itemId, delta) {
+      const target = cart.find(c => c.id === itemId);
+      if (!target) return;
+      target.qty += delta;
+      if (target.qty <= 0) {
+        cart = cart.filter(c => c.id !== itemId);
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      const totalEl = document.getElementById('cart-total');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.88rem; text-align:center; padding: 1.5rem 0;">السلة فارغة — اختر أصنافاً من المنيو للبدء</p>`;
+        totalEl.textContent = '0 ج.م';
+        return;
+      }
+
+      container.innerHTML = cart.map(c => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700; font-size:0.9rem;">${c.name}</div>
+            <div style="font-size:0.8rem; color:var(--text-secondary);">${c.price * c.qty} ج.م</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('${c.id}', -1)">-</button>
+            <span style="font-weight:700; min-width:18px; text-align:center;">${c.qty}</span>
+            <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      totalEl.textContent = total.toLocaleString() + ' ج.م';
+    }
+
+    document.getElementById('order-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (cart.length === 0) {
+        showToast('أضف صنفاً واحداً على الأقل قبل إرسال الطلب');
+        return;
+      }
+
+      const orders = KivoraDB.getOrders();
+      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const newOrder = {
+        id: 'ORD-' + Math.floor(100 + Math.random() * 900),
+        branch: document.getElementById('order-branch').value,
+        table: document.getElementById('order-table').value.trim(),
+        customer: document.getElementById('order-customer').value.trim(),
+        items: [...cart],
+        total,
+        status: 'new',
+        createdAt: 'الآن'
+      };
+
+      orders.unshift(newOrder);
+      KivoraDB.saveOrders(orders);
+      cart = [];
+      renderCart();
+      this.reset();
+      showToast(`تم إرسال الطلب ${newOrder.id} إلى شاشة المطبخ بنجاح`);
+    });
+
+    document.getElementById('booking-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const bookings = KivoraDB.getBookings();
+      const newBooking = {
+        id: 'BKG-' + Math.floor(100 + Math.random() * 900),
+        branch: document.getElementById('bkg-branch').value,
+        customer: document.getElementById('bkg-name').value.trim(),
+        phone: document.getElementById('bkg-phone').value.trim(),
+        guests: Number(document.getElementById('bkg-guests').value),
+        date: document.getElementById('bkg-date').value,
+        time: document.getElementById('bkg-time').value,
+        status: 'مؤكد'
+      };
+
+      bookings.unshift(newBooking);
+      KivoraDB.saveBookings(bookings);
+      this.reset();
+      document.getElementById('bkg-date').value = '2026-11-28';
+      document.getElementById('bkg-time').value = '20:00';
+      showToast(`تم تأكيد حجز الطاولة برقم ${newBooking.id}`);
+    });
+
+    populateBranches();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
